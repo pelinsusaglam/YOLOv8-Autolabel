@@ -6,7 +6,7 @@ import random
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Sequence
+from typing import Any, Callable, Sequence
 
 import yaml
 
@@ -21,7 +21,7 @@ class AutoLabelResult:
     labels_written: int
     total_detections: int
     output_dir: Path
-    yaml_path: Optional[Path]
+    yaml_path: Path | None
 
 
 def _clamp01(value: float) -> float:
@@ -32,14 +32,14 @@ def normalize_xywh(
     boxes_xywh: Sequence[Sequence[float]],
     image_width: int,
     image_height: int,
-) -> List[List[float]]:
+) -> list[list[float]]:
     """Normalize ``[x_center, y_center, width, height]`` pixel boxes to ``[0, 1]``."""
     if image_width <= 0 or image_height <= 0:
         raise ValueError(
             f"Image dimensions must be positive, got ({image_width}, {image_height})"
         )
 
-    normalized: List[List[float]] = []
+    normalized: list[list[float]] = []
     for box in boxes_xywh:
         x_center, y_center, width, height = box[:4]
         normalized.append(
@@ -56,7 +56,7 @@ def normalize_xywh(
 def format_yolo_line(
     class_id: int,
     box_xywhn: Sequence[float],
-    confidence: Optional[float] = None,
+    confidence: float | None = None,
 ) -> str:
     """Format a single YOLO annotation line."""
     x_c, y_c, w, h = (_clamp01(v) for v in box_xywhn[:4])
@@ -70,11 +70,11 @@ def write_yolo_labels(
     label_path: Path,
     class_ids: Sequence[int],
     boxes_xywhn: Sequence[Sequence[float]],
-    confidences: Optional[Sequence[float]] = None,
+    confidences: Sequence[float] | None = None,
 ) -> None:
     """Write normalized YOLO labels to ``label_path``."""
     ensure_dir(label_path.parent)
-    lines: List[str] = []
+    lines: list[str] = []
     if confidences is not None:
         for cls_id, box, conf in zip(class_ids, boxes_xywhn, confidences):
             lines.append(format_yolo_line(cls_id, box, confidence=conf))
@@ -86,7 +86,7 @@ def write_yolo_labels(
     label_path.write_text(content, encoding="utf-8")
 
 
-def _extract_normalized_boxes(result: Any) -> List[List[float]]:
+def _extract_normalized_boxes(result: Any) -> list[list[float]]:
     """Extract normalized ``xywhn`` boxes from an Ultralytics Result object."""
     boxes = result.boxes
     if boxes is None or len(boxes) == 0:
@@ -101,11 +101,11 @@ def _extract_normalized_boxes(result: Any) -> List[List[float]]:
 
 def _write_data_yaml(
     output_dir: Path,
-    names: Dict[int, str],
+    names: dict[int, str],
     has_val_split: bool,
 ) -> Path:
     yaml_path = output_dir / "data.yaml"
-    payload: Dict[str, Any] = {
+    payload: dict[str, Any] = {
         "path": str(output_dir.resolve()),
         "train": "images/train" if has_val_split else "images",
         "val": "images/val" if has_val_split else "images",
@@ -132,15 +132,15 @@ def auto_label(
     conf: float = 0.25,
     iou: float = 0.45,
     imgsz: int = 640,
-    classes: Optional[List[int]] = None,
+    classes: list[int] | None = None,
     save_conf: bool = False,
     save_empty: bool = False,
     save_visualizations: bool = False,
     copy_images: bool = True,
     val_split: float = 0.0,
     seed: int = 42,
-    device: Optional[str] = None,
-    model_factory: Optional[Callable[[str], Any]] = None,
+    device: str | None = None,
+    model_factory: Callable[[str], Any] | None = None,
 ) -> AutoLabelResult:
     """Run YOLO inference on ``source`` and export YOLO-format labels (and dataset layout).
 
@@ -177,7 +177,7 @@ def auto_label(
     factory = model_factory or _default_model_factory
     model = factory(str(model_path))
 
-    predict_kwargs: Dict[str, Any] = {
+    predict_kwargs: dict[str, Any] = {
         "source": str(src_path),
         "conf": conf,
         "iou": iou,
@@ -226,7 +226,7 @@ def auto_label(
         write_yolo_labels(label_file, cls_ids, boxes_xywhn, confidences=confs)
         labels_written += 1
 
-    yaml_path: Optional[Path] = None
+    yaml_path: Path | None = None
     model_names = getattr(model, "names", None)
     if copy_images and isinstance(model_names, dict) and model_names:
         yaml_path = _write_data_yaml(out_dir, model_names, has_val_split=has_val_split)

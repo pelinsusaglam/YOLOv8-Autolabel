@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 import pytest
 import yaml
@@ -13,15 +13,15 @@ from yolo_autolabel.labeler import auto_label, format_yolo_line, normalize_xywh
 
 
 class _FakeTensor:
-    def __init__(self, data: List[Any]) -> None:
+    def __init__(self, data: list[Any]) -> None:
         self._data = data
 
-    def tolist(self) -> List[Any]:
+    def tolist(self) -> list[Any]:
         return self._data
 
 
 class _FakeBoxes:
-    def __init__(self, xywhn: List[List[float]], cls: List[int], conf: List[float]) -> None:
+    def __init__(self, xywhn: list[list[float]], cls: list[int], conf: list[float]) -> None:
         self.xywhn = _FakeTensor(xywhn)
         self.cls = _FakeTensor(cls)
         self.conf = _FakeTensor(conf)
@@ -35,9 +35,9 @@ class _FakeResult:
         self,
         path: Path,
         orig_shape: tuple[int, int],
-        xywhn: List[List[float]],
-        cls: List[int],
-        conf: List[float],
+        xywhn: list[list[float]],
+        cls: list[int],
+        conf: list[float],
     ) -> None:
         self.path = str(path)
         self.orig_shape = orig_shape
@@ -47,7 +47,7 @@ class _FakeResult:
 class _FakeYOLO:
     def __init__(self, model_path: str) -> None:
         self.model_path = model_path
-        self.names: Dict[int, str] = {0: "person", 1: "car"}
+        self.names: dict[int, str] = {0: "person", 1: "car"}
 
     def predict(self, source: str, **kwargs: Any):
         src = Path(source)

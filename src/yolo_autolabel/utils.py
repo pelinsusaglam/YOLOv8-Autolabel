@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Iterable, List, Tuple
+from typing import Iterable
 
-IMAGE_EXTENSIONS: Tuple[str, ...] = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
-VIDEO_EXTENSIONS: Tuple[str, ...] = (".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v")
+IMAGE_EXTENSIONS: tuple[str, ...] = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
+VIDEO_EXTENSIONS: tuple[str, ...] = (".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v")
 
 
 def ensure_dir(path: str | Path) -> Path:
@@ -21,7 +21,7 @@ def collect_images(
     *,
     recursive: bool = False,
     extensions: Iterable[str] = IMAGE_EXTENSIONS,
-) -> List[Path]:
+) -> list[Path]:
     """Return sorted image file paths inside ``directory``.
 
     Raises:

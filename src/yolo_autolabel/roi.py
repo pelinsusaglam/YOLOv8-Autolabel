@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Sequence, Tuple
 
 import cv2
 import numpy as np
@@ -17,7 +17,7 @@ Point = Tuple[int, int]
 def resize_for_display(
     frame: np.ndarray,
     max_width: int = 1280,
-) -> Tuple[np.ndarray, float]:
+) -> tuple[np.ndarray, float]:
     """Resize ``frame`` proportionally so its width does not exceed ``max_width``.
 
     Returns:
@@ -47,7 +47,7 @@ def normalize_points(
     points: Sequence[Point],
     width: int,
     height: int,
-) -> List[List[float]]:
+) -> list[list[float]]:
     """Normalize pixel polygon vertices into ``[0.0, 1.0]`` coordinates."""
     if width <= 0 or height <= 0:
         raise ValueError(f"Image dimensions must be positive, got ({width}, {height})")
@@ -91,15 +91,15 @@ def draw_roi_overlay(
 def save_roi_json(
     output_path: str | Path,
     points: Sequence[Point],
-    image_size: Tuple[int, int],
+    image_size: tuple[int, int],
     *,
-    source: Optional[str | Path] = None,
+    source: str | Path | None = None,
 ) -> Path:
     """Save original-resolution and normalized ROI polygon points to JSON."""
     out = Path(output_path)
     ensure_dir(out.parent)
     width, height = image_size
-    payload: Dict[str, Any] = {
+    payload: dict[str, Any] = {
         "source": str(source) if source is not None else None,
         "image_width": width,
         "image_height": height,
@@ -116,7 +116,7 @@ def select_roi(
     output_json: str | Path = "roi.json",
     output_image: str | Path = "roi.png",
     max_width: int = 1280,
-) -> List[Point]:
+) -> list[Point]:
     """Open an interactive OpenCV window to select ROI polygon points on an image or video.
 
     Controls:
@@ -153,7 +153,7 @@ def select_roi(
 
     orig_h, orig_w = initial_frame.shape[:2]
     _, scale = resize_for_display(initial_frame, max_width=max_width)
-    display_points: List[Point] = []
+    display_points: list[Point] = []
     current_frame = initial_frame
     paused = False
     saved = False

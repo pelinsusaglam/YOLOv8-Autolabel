@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import uuid
 from pathlib import Path
-from typing import List, Tuple
 
 from PIL import Image, ImageFilter, ImageOps
 
@@ -26,10 +25,10 @@ def _save_image_safely(img: Image.Image, target_path: Path) -> None:
 
 def resize_image(
     img: Image.Image,
-    size: Tuple[int, int] = (640, 640),
+    size: tuple[int, int] = (640, 640),
     *,
     mode: str = "letterbox",
-    pad_color: Tuple[int, int, int] = (114, 114, 114),
+    pad_color: tuple[int, int, int] = (114, 114, 114),
 ) -> Image.Image:
     """Resize a PIL image to ``size`` using ``letterbox`` or ``stretch`` mode.
 
@@ -76,14 +75,14 @@ def resize_images(
     input_dir: str | Path,
     output_dir: str | Path,
     *,
-    size: Tuple[int, int] = (640, 640),
+    size: tuple[int, int] = (640, 640),
     mode: str = "letterbox",
-    pad_color: Tuple[int, int, int] = (114, 114, 114),
-) -> List[Path]:
+    pad_color: tuple[int, int, int] = (114, 114, 114),
+) -> list[Path]:
     """Resize all images in ``input_dir`` and save them to ``output_dir``."""
     images = collect_images(input_dir)
     out_dir = ensure_dir(output_dir)
-    saved: List[Path] = []
+    saved: list[Path] = []
 
     for src_path in images:
         with Image.open(src_path) as img:
@@ -100,14 +99,14 @@ def blur_images(
     output_dir: str | Path,
     *,
     radius: float = 2.0,
-) -> List[Path]:
+) -> list[Path]:
     """Apply Gaussian blur to all images in ``input_dir`` and save to ``output_dir``."""
     if radius < 0:
         raise ValueError(f"Blur radius must be >= 0, got {radius}")
 
     images = collect_images(input_dir)
     out_dir = ensure_dir(output_dir)
-    saved: List[Path] = []
+    saved: list[Path] = []
 
     for src_path in images:
         with Image.open(src_path) as img:
@@ -128,7 +127,7 @@ def rename_images(
     prefix: str = "",
     lowercase_ext: bool = True,
     dry_run: bool = False,
-) -> List[Tuple[Path, Path]]:
+) -> list[tuple[Path, Path]]:
     """Sequentially rename images in ``directory`` without overwriting existing files.
 
     Uses a two-phase temporary rename so overlapping names (e.g., ``000001.jpg`` and
@@ -145,7 +144,7 @@ def rename_images(
     root = Path(directory)
     images = collect_images(root)
 
-    planned: List[Tuple[Path, Path]] = []
+    planned: list[tuple[Path, Path]] = []
     source_set = set(images)
     for idx, src_path in enumerate(images, start=start):
         ext = src_path.suffix.lower() if lowercase_ext else src_path.suffix
@@ -164,7 +163,7 @@ def rename_images(
 
     # Phase 1: move changed files to unique temporary names to avoid collisions.
     token = uuid.uuid4().hex[:8]
-    staged: List[Tuple[Path, Path]] = []
+    staged: list[tuple[Path, Path]] = []
     for i, (src_path, dst_path) in enumerate(planned):
         if src_path == dst_path:
             continue

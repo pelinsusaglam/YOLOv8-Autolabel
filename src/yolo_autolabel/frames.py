@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import List, Optional
 
 import cv2
 
@@ -19,8 +18,8 @@ def extract_frames(
     interval_seconds: float = 2.0,
     image_format: str = "png",
     prefix: str = "frame",
-    max_frames: Optional[int] = None,
-) -> List[Path]:
+    max_frames: int | None = None,
+) -> list[Path]:
     """Extract frames from a video at fixed time intervals.
 
     Args:
@@ -61,7 +60,7 @@ def extract_frames(
         cap.release()
         raise RuntimeError(f"Failed to open video file: {src}")
 
-    saved_paths: List[Path] = []
+    saved_paths: list[Path] = []
     try:
         fps = float(cap.get(cv2.CAP_PROP_FPS) or 0.0)
         if fps <= 0:
